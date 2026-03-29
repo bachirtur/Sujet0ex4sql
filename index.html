@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BAC NSI Sujet 0 - Exercice 4 - BDD & SQL</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--primary:#2980b9;--accent:#8e44ad;--success:#27ae60;--danger:#c0392b;--warning:#f39c12;--text:#2c3e50;--text-light:#7f8c8d;--border:#ecf0f1;--code-bg:#282a36;--radius:12px;--shadow:0 4px 20px rgba(0,0,0,.06)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+.header{background:linear-gradient(135deg,#2980b9,#8e44ad);color:#fff;padding:18px 26px;position:sticky;top:0;z-index:100;box-shadow:0 4px 18px rgba(41,128,185,.3)}
+.header-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.header h1{font-size:1.2rem;font-weight:700}
+.header .sub{opacity:.88;font-size:.78rem;margin-top:2px}
+.timer-box{background:rgba(255,255,255,.16);border-radius:10px;padding:9px 18px;text-align:center;backdrop-filter:blur(5px)}
+.timer-box .time{font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums}
+.timer-box .label{font-size:.64rem;text-transform:uppercase;letter-spacing:1px;opacity:.8}
+.timer-box.warning .time{color:#f39c12;animation:pulse 1s infinite}
+.timer-box.danger .time{color:#e74c3c;animation:pulse .5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.save-ind{font-size:.7rem;opacity:.8;display:flex;align-items:center;gap:4px}
+.save-ind .dot{width:7px;height:7px;border-radius:50%;background:var(--success);display:inline-block}
+.nav-tabs{display:flex;gap:0;background:#fff;border-bottom:2px solid var(--border);padding:0 14px;overflow-x:auto;box-shadow:var(--shadow)}
+.nav-tab{padding:12px 18px;cursor:pointer;border:none;background:none;font-size:.82rem;font-weight:600;color:var(--text-light);position:relative;transition:.3s;white-space:nowrap}
+.nav-tab:hover{color:var(--primary)}
+.nav-tab.active{color:var(--primary)}
+.nav-tab.active::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:3px;background:var(--primary);border-radius:3px 3px 0 0}
+.nav-tab .badge{background:var(--primary);color:#fff;border-radius:16px;padding:2px 8px;font-size:.65rem;margin-left:5px}
+.nav-tab.done .badge{background:var(--success)}
+.container{max-width:1050px;margin:0 auto;padding:18px}
+.exercise-panel{display:none}
+.exercise-panel.active{display:block}
+.ex-header{background:var(--card);border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:var(--shadow);border-left:5px solid var(--primary)}
+.ex-header h2{font-size:1.15rem;color:var(--primary);margin-bottom:3px}
+.ex-header .theme{font-style:italic;color:var(--text-light);font-size:.84rem}
+.ex-header .pts{display:inline-block;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;padding:3px 12px;border-radius:16px;font-size:.74rem;font-weight:600;margin-top:6px}
+.ctx{background:var(--card);border-radius:var(--radius);padding:16px 20px;margin-bottom:14px;box-shadow:var(--shadow);font-size:.84rem;border:1px solid var(--border)}
+.ctx code{background:#eaf2f8;padding:1px 5px;border-radius:4px;font-family:'Fira Code',monospace;font-size:.8rem;color:#2980b9}
+.ctx pre{background:var(--code-bg);color:#f8f8f2;padding:12px;border-radius:8px;overflow-x:auto;font-size:.8rem;margin:6px 0}
+.ctx pre code{background:none;color:inherit}
+.ctx table{border-collapse:collapse;width:100%;margin:8px 0;font-size:.78rem}
+.ctx th,.ctx td{border:1px solid #bdc3c7;padding:5px 8px;text-align:left}
+.ctx th{background:#eaf2f8;font-weight:600;color:var(--primary)}
+.part-hdr{background:linear-gradient(135deg,rgba(41,128,185,.08),rgba(142,68,173,.04));padding:12px 16px;border-radius:10px;margin:16px 0 12px;border-left:4px solid var(--accent)}
+.part-hdr h3{color:var(--accent);font-size:.95rem}
+.qcard{background:var(--card);border-radius:var(--radius);padding:18px;margin-bottom:12px;box-shadow:var(--shadow);border:2px solid transparent;transition:border-color .3s}
+.qcard:hover{border-color:rgba(41,128,185,.12)}
+.qcard.correct{border-color:var(--success);background:#eafaf1}
+.qcard.incorrect{border-color:var(--danger);background:#fdedec}
+.qtop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:8px}
+.qnum{background:var(--primary);color:#fff;min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.72rem;flex-shrink:0;padding:0 5px}
+.qtxt{flex:1;font-size:.88rem}
+.qtxt code{background:#eaf2f8;padding:1px 5px;border-radius:4px;font-family:'Fira Code',monospace;font-size:.8rem;color:#2980b9}
+.qtxt pre{background:var(--code-bg);color:#f8f8f2;padding:9px;border-radius:7px;overflow-x:auto;font-size:.78rem;margin:5px 0}
+.qtxt pre code{background:none;color:inherit}
+.qpts{background:#eaf2f8;color:var(--primary);padding:2px 9px;border-radius:12px;font-size:.68rem;font-weight:600;white-space:nowrap}
+.ans{margin-top:8px}
+.ans textarea{width:100%;min-height:65px;padding:10px;border:2px solid var(--border);border-radius:7px;font-size:.86rem;resize:vertical;font-family:inherit;transition:border-color .3s}
+.ans textarea:focus{outline:none;border-color:var(--primary)}
+.cm-wrap{border:2px solid var(--border);border-radius:7px;overflow:hidden;transition:border-color .3s}
+.cm-wrap:focus-within{border-color:var(--primary)}
+.cm-wrap .CodeMirror{height:auto;min-height:80px;font-size:.8rem}
+.corr{margin-top:10px;padding:12px;border-radius:7px;display:none}
+.corr.show{display:block}
+.corr.ok{background:#eafaf1;border:1px solid #a9dfbf}
+.corr.ko{background:#fdedec;border:1px solid #f5b7b1}
+.corr .ri{font-size:.9rem;font-weight:700;margin-bottom:4px}
+.corr h4{font-size:.74rem;color:var(--text-light);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+.corr .exp{background:#d5f5e3;padding:9px;border-radius:6px;font-family:'Fira Code',monospace;font-size:.76rem;white-space:pre-wrap;margin:3px 0;border:1px solid #a9dfbf}
+.corr .expl{font-size:.8rem;color:var(--text-light);margin-top:6px;padding:8px;background:rgba(41,128,185,.05);border-radius:6px;border-left:3px solid var(--primary)}
+.submit-sec{text-align:center;padding:28px 16px;margin-top:14px}
+.btn{padding:10px 22px;border:none;border-radius:7px;font-size:.88rem;font-weight:600;cursor:pointer;transition:.3s;display:inline-flex;align-items:center;gap:6px}
+.btn-p{background:var(--primary);color:#fff}
+.btn-p:hover{background:#2471a3;transform:translateY(-1px);box-shadow:0 5px 16px rgba(41,128,185,.3)}
+.btn-s{background:var(--success);color:#fff}
+.btn-s:hover{background:#229954}
+.btn-o{background:transparent;border:2px solid var(--primary);color:var(--primary)}
+.btn-o:hover{background:var(--primary);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:200;justify-content:center;align-items:center;padding:18px}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:18px;padding:30px;max-width:500px;width:100%;text-align:center;max-height:90vh;overflow-y:auto;box-shadow:0 22px 50px rgba(0,0,0,.25)}
+.modal .gc{width:125px;height:125px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:14px auto;font-size:1.9rem;font-weight:800;color:#fff}
+.ge{background:linear-gradient(135deg,#27ae60,#229954)}.gb{background:linear-gradient(135deg,#2980b9,#3498db)}.gab{background:linear-gradient(135deg,#f39c12,#e67e22)}.gp{background:linear-gradient(135deg,#f1c40f,#f39c12)}.gi{background:linear-gradient(135deg,#c0392b,#e74c3c)}
+.gc small{font-size:.72rem;font-weight:400;opacity:.9}
+.modal .ap{font-size:1.05rem;font-weight:700;margin:6px 0}
+.modal .pct{font-size:.88rem;color:var(--text-light)}
+.escores{text-align:left;margin:14px 0;padding:11px;background:#f8f9fa;border-radius:9px}
+.escores .sr{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)}
+.escores .sr:last-child{border:none}
+.pbar{height:6px;background:#ecf0f1;border-radius:3px;overflow:hidden;margin-top:3px}
+.pbar .fill{height:100%;border-radius:3px;transition:width .8s ease}
+.bg{display:flex;gap:9px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.locked .ans textarea,.locked .CodeMirror{opacity:.7;pointer-events:none}
+@media(max-width:768px){.header-top{flex-direction:column;text-align:center}.nav-tab{padding:9px 12px;font-size:.74rem}.container{padding:8px}}
+</style>
+</head>
+<body>
+<div class="header"><div class="header-top">
+<div><h1>🎓 BAC NSI — Sujet 0 (2021) — Exercice 4</h1><div class="sub">Bases de données relationnelles et langage SQL</div></div>
+<div class="timer-box" id="timerBox"><div class="label">⏱ Temps suggéré</div><div class="time" id="timerDisplay">01:00:00</div></div>
+<div><div class="save-ind" id="saveInd"><span class="dot"></span> Auto-save</div>
+<button class="btn btn-o" style="margin-top:3px;padding:3px 9px;font-size:.66rem;color:#fff;border-color:rgba(255,255,255,.4)" onclick="resetExam()">🔄 Reset</button></div>
+</div></div>
+
+<div class="nav-tabs">
+<button class="nav-tab active" data-tab="0" onclick="switchTab(0)">📝 Question 1 <span class="badge">3</span></button>
+<button class="nav-tab" data-tab="1" onclick="switchTab(1)">📊 Question 2 <span class="badge">3</span></button>
+<button class="nav-tab" data-tab="2" onclick="switchTab(2)">🔗 Question 3 <span class="badge">2</span></button>
+<button class="nav-tab" data-tab="3" onclick="switchTab(3)">📋 Question 4 <span class="badge">2</span></button>
+</div>
+
+<div class="container" id="mainContainer">
+
+<!-- ===== QUESTION 1 ===== -->
+<div class="exercise-panel active" id="panel0">
+<div class="ex-header"><h2>Question 1 — Table seconde & manipulations SQL</h2>
+<div class="theme">Clé primaire, insertion, mise à jour</div><span class="pts">≈ 3 points</span></div>
+
+<div class="ctx">
+<p>Le chef d'établissement a créé une table <code>seconde</code> :</p>
+<table>
+<tr><th>Attribut</th><th>Type</th></tr>
+<tr><td><strong><u>num_eleve</u></strong> (clé primaire)</td><td>entier</td></tr>
+<tr><td>langue1</td><td>CHAR</td></tr>
+<tr><td>langue2</td><td>CHAR</td></tr>
+<tr><td>option</td><td>CHAR</td></tr>
+<tr><td>classe</td><td>CHAR</td></tr>
+</table>
+<p><strong>Extrait du fichier seconde_lyc.csv :</strong></p>
+<table>
+<tr><th>num_eleve</th><th>nom</th><th>prenom</th><th>datenaissance</th><th>langue1</th><th>langue2</th><th>option</th><th>classe</th></tr>
+<tr><td>133310FE</td><td>ACHIR</td><td>Mussa</td><td>01/01/2005</td><td>anglais</td><td>espagnol</td><td></td><td>2A</td></tr>
+<tr><td>156929JJ</td><td>ALTMEYER</td><td>Yohan</td><td>05/05/2005</td><td>allemand</td><td>anglais</td><td>théâtre</td><td>2D</td></tr>
+<tr><td>500633KH</td><td>BELEY</td><td>Thibaut</td><td>05/05/2005</td><td>anglais</td><td>espagnol</td><td></td><td>2A</td></tr>
+</table>
+<p><em>Note : la table contient 30 élèves au total (figure 1 du sujet).</em></p>
+</div>
+
+<div class="qcard" id="card_q1_1"><div class="qtop"><div class="qnum">1.1</div>
+<div class="qtxt">Dans le modèle relationnel, quel est l'<strong>intérêt de l'attribut <code>num_eleve</code></strong> ?</div>
+<div class="qpts">1 pt</div></div>
+<div class="ans"><textarea id="ans_q1_1" placeholder="Rôle de num_eleve dans le modèle relationnel..."></textarea></div>
+<div class="corr" id="corr_q1_1"></div></div>
+
+<div class="qcard" id="card_q1_2"><div class="qtop"><div class="qnum">1.2</div>
+<div class="qtxt">Écrire une requête SQL d'<strong>insertion</strong> permettant d'enregistrer l'élève <strong>ACHIR Mussa</strong> dans la table <code>seconde</code>.<br>
+<em>Informations : num_eleve=133310, langue1='anglais', langue2='espagnol', pas d'option, classe='2A'.</em></div>
+<div class="qpts">1 pt</div></div>
+<div class="ans"><div class="cm-wrap"><textarea id="ans_q1_2" class="code-editor" data-mode="sql"></textarea></div></div>
+<div class="corr" id="corr_q1_2"></div></div>
+
+<div class="qcard" id="card_q1_3"><div class="qtop"><div class="qnum">1.3</div>
+<div class="qtxt">Lors de l'insertion de l'élève <strong>ALTMEYER Yohan</strong> (num_eleve=156929), une erreur de saisie a été commise sur la première langue, qui devrait être <code>'allemand'</code>. Écrire une requête SQL de <strong>mise à jour</strong> corrigeant les données de cet élève.</div>
+<div class="qpts">1 pt</div></div>
+<div class="ans"><div class="cm-wrap"><textarea id="ans_q1_3" class="code-editor" data-mode="sql"></textarea></div></div>
+<div class="corr" id="corr_q1_3"></div></div>
+
+<div style="text-align:right;margin-top:8px"><button class="btn btn-p" onclick="switchTab(1)">Question suivante →</button></div>
+</div>
+
+<!-- ===== QUESTION 2 ===== -->
+<div class="exercise-panel" id="panel1">
+<div class="ex-header"><h2>Question 2 — Requêtes de consultation</h2>
+<div class="theme">SELECT, COUNT, WHERE avec OR</div><span class="pts">≈ 3 points</span></div>
+
+<div class="ctx">
+<p>On suppose que la table <code>seconde</code> contient les 30 lignes du fichier <code>seconde_lyc.csv</code>.</p>
+</div>
+
+<div class="qcard" id="card_q2_1"><div class="qtop"><div class="qnum">2.1</div>
+<div class="qtxt">Quel est le résultat de la requête suivante ?
+<pre><code>SELECT num_eleve FROM seconde;</code></pre></div>
+<div class="qpts">1 pt</div></div>
+<div class="ans"><textarea id="ans_q2_1" placeholder="Résultat de la requête..."></textarea></div>
+<div class="corr" id="corr_q2_1"></div></div>
+
+<div class="qcard" id="card_q2_2"><div class="qtop"><div class="qnum">2.2</div>
+<div class="qtxt">On rappelle que <code>COUNT()</code> permet de compter le nombre d'enregistrements. Quel est le résultat de :
+<pre><code>SELECT COUNT(num_eleve) FROM seconde;</code></pre></div>
+<div class="qpts">1 pt</div></div>
+<div class="ans"><textarea id="ans_q2_2" placeholder="Résultat..."></textarea></div>
+<div class="corr" id="corr_q2_2"></div></div>
+
+<div class="qcard" id="card_q2_3"><div class="qtop"><div class="qnum">2.3</div>
+<div class="qtxt">Écrire la requête permettant de connaître le <strong>nombre d'élèves qui font allemand</strong> en <code>langue1</code> ou <code>langue2</code>.</div>
+<div class="qpts">1 pt</div></div>
+<div class="ans"><div class="cm-wrap"><textarea id="ans_q2_3" class="code-editor" data-mode="sql"></textarea></div></div>
+<div class="corr" id="corr_q2_3"></div></div>
+
+<div style="display:flex;justify-content:space-between;margin-top:8px">
+<button class="btn btn-o" onclick="switchTab(0)">← Précédente</button>
+<button class="btn btn-p" onclick="switchTab(2)">Question suivante →</button></div>
+</div>
+
+<!-- ===== QUESTION 3 ===== -->
+<div class="exercise-panel" id="panel2">
+<div class="ex-header"><h2>Question 3 — Jointure et clé étrangère</h2>
+<div class="theme">Nouvelle table eleve, JOIN, intégrité référentielle</div><span class="pts">≈ 2 points</span></div>
+
+<div class="ctx">
+<p>Le chef d'établissement crée une nouvelle table <code>eleve</code> :</p>
+<table>
+<tr><th>Attribut</th><th>Type</th></tr>
+<tr><td><strong><u>num_eleve</u></strong> (clé primaire, clé étrangère de <code>seconde</code>)</td><td>entier</td></tr>
+<tr><td>nom</td><td>CHAR</td></tr>
+<tr><td>prenom</td><td>CHAR</td></tr>
+<tr><td>datenaissance</td><td>CHAR</td></tr>
+</table>
+</div>
+
+<div class="qcard" id="card_q3_1"><div class="qtop"><div class="qnum">3.1</div>
+<div class="qtxt">Expliquer ce qu'apporte l'information <strong>clé étrangère</strong> pour l'attribut <code>num_eleve</code> de la table <code>eleve</code> en termes d'<strong>intégrité et de cohérence</strong>.</div>
+<div class="qpts">1 pt</div></div>
+<div class="ans"><textarea id="ans_q3_1" placeholder="Rôle de la clé étrangère..." style="min-height:80px"></textarea></div>
+<div class="corr" id="corr_q3_1"></div></div>
+
+<div class="qcard" id="card_q3_2"><div class="qtop"><div class="qnum">3.2</div>
+<div class="qtxt">Le chef d'établissement veut lister les élèves (<code>nom</code>, <code>prenom</code>, <code>datenaissance</code>) de la <strong>classe 2A</strong>. Écrire la commande SQL avec une <strong>jointure</strong> entre <code>eleve</code> et <code>seconde</code>.</div>
+<div class="qpts">1 pt</div></div>
+<div class="ans"><div class="cm-wrap"><textarea id="ans_q3_2" class="code-editor" data-mode="sql"></textarea></div></div>
+<div class="corr" id="corr_q3_2"></div></div>
+
+<div style="display:flex;justify-content:space-between;margin-top:8px">
+<button class="btn btn-o" onclick="switchTab(1)">← Précédente</button>
+<button class="btn btn-p" onclick="switchTab(3)">Question suivante →</button></div>
+</div>
+
+<!-- ===== QUESTION 4 ===== -->
+<div class="exercise-panel" id="panel3">
+<div class="ex-header"><h2>Question 4 — Conception d'une nouvelle table</h2>
+<div class="theme">Modélisation relationnelle, clés primaire et étrangère</div><span class="pts">≈ 2 points</span></div>
+
+<div class="qcard" id="card_q4_1"><div class="qtop"><div class="qnum">4</div>
+<div class="qtxt">Proposer la <strong>structure d'une table <code>coordonnees</code></strong> dans laquelle on pourra indiquer, pour chaque élève : son <strong>adresse</strong>, son <strong>code postal</strong>, sa <strong>ville</strong>, son <strong>adresse mail</strong>.<br>Préciser la <strong>clé primaire</strong> et/ou la <strong>clé étrangère</strong> en vue de la mise en relation avec les autres tables.</div>
+<div class="qpts">2 pt</div></div>
+<div class="ans"><textarea id="ans_q4_1" placeholder="coordonnees(&#10;  num_eleve (clé primaire, clé étrangère de ...),&#10;  adresse ...,&#10;  codepostal ...,&#10;  ville ...,&#10;  email ...&#10;)" style="min-height:120px"></textarea></div>
+<div class="corr" id="corr_q4_1"></div></div>
+
+<div style="text-align:left;margin-top:8px"><button class="btn btn-o" onclick="switchTab(2)">← Précédente</button></div>
+</div>
+
+<!-- SUBMIT -->
+<div class="submit-sec"><div style="max-width:440px;margin:0 auto;padding:24px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow)">
+<h2 style="margin-bottom:6px;font-size:1.1rem">📩 Soumettre mes réponses</h2>
+<p style="color:var(--text-light);font-size:.82rem;margin-bottom:14px">Vos réponses seront verrouillées et la correction affichée.</p>
+<button class="btn btn-p" id="submitBtn" onclick="submitExam()" style="font-size:.98rem;padding:12px 32px">📝 Soumettre ma copie</button>
+</div></div>
+</div>
+
+<!-- RESULTS MODAL -->
+<div class="overlay" id="resultsOverlay"><div class="modal"><h2>📊 Résultats</h2>
+<div class="gc" id="gradeCircle"><span id="gradeNote">--</span><small>/20</small></div>
+<div class="ap" id="appreciation">--</div><div class="pct" id="percentage">--</div>
+<div class="escores" id="exerciseScores"></div>
+<div class="bg"><button class="btn btn-p" onclick="closeResults()">📋 Voir la correction</button><button class="btn btn-s" onclick="exportPDF()">📄 Exporter PDF</button></div>
+</div></div>
+
+<script>
+const ED=[
+{title:"Question 1",points:3,questions:[
+{id:"q1_1",pts:1,type:"text",
+answer:"L'attribut num_eleve est la clé primaire de la relation seconde. Il permet d'identifier de façon unique chaque enregistrement (uplet) de la table. Chaque élève possède un num_eleve unique.",
+keywords:["clé primaire","cle primaire","primary","unique","identifier","identifiant","uplet","enregistrement","désigner","ligne"],
+explanation:"La clé primaire est un attribut (ou ensemble d'attributs) qui permet d'identifier de façon unique chaque ligne de la table. Ici, num_eleve est unique pour chaque élève."},
+{id:"q1_2",pts:1,type:"code",
+answer:"INSERT INTO seconde(num_eleve, langue1, langue2, classe)\nVALUES (133310, 'anglais', 'espagnol', '2A');",
+keywords:["INSERT","INTO","seconde","VALUES","133310","anglais","espagnol","2A"],
+explanation:"On insère les données de l'élève ACHIR Mussa. L'option n'est pas renseignée (NULL). On utilise INSERT INTO ... VALUES."},
+{id:"q1_3",pts:1,type:"code",
+answer:"UPDATE seconde\nSET langue1 = 'allemand'\nWHERE num_eleve = 156929;",
+keywords:["UPDATE","seconde","SET","langue1","allemand","WHERE","num_eleve","156929"],
+explanation:"On utilise UPDATE pour modifier une valeur existante. SET définit la nouvelle valeur, WHERE cible l'enregistrement à modifier via sa clé primaire."}
+]},
+{title:"Question 2",points:3,questions:[
+{id:"q2_1",pts:1,type:"text",
+answer:"Le résultat est la colonne des clés primaires num_eleve : la liste de tous les num_eleve de la table (133310, 156929, ..., 666702). C'est la colonne entière.",
+keywords:["colonne","num_eleve","133310","156929","666702","liste","clé","primaire","tous"],
+explanation:"SELECT num_eleve FROM seconde renvoie la colonne num_eleve pour tous les enregistrements de la table."},
+{id:"q2_2",pts:1,type:"text",
+answer:"30 — Le résultat est le nombre total de lignes (enregistrements) dans la table seconde.",
+keywords:["30","nombre","lignes","enregistrements","total","count"],
+explanation:"COUNT(num_eleve) compte le nombre de valeurs non NULL de l'attribut num_eleve, ce qui correspond au nombre total d'élèves dans la table, soit 30."},
+{id:"q2_3",pts:1,type:"code",
+answer:"SELECT COUNT(num_eleve) FROM seconde\nWHERE langue1 = 'allemand' OR langue2 = 'allemand';",
+keywords:["SELECT","COUNT","num_eleve","FROM","seconde","WHERE","langue1","allemand","OR","langue2","allemand"],
+explanation:"On utilise COUNT pour compter, et WHERE avec OR pour filtrer les élèves ayant 'allemand' en langue1 OU en langue2."}
+]},
+{title:"Question 3",points:2,questions:[
+{id:"q3_1",pts:1,type:"text",
+answer:"La clé étrangère num_eleve de la table eleve fait référence à la clé primaire num_eleve de la table seconde. Elle garantit la cohérence et l'intégrité référentielle : on ne peut pas insérer dans eleve un num_eleve qui n'existe pas dans seconde. Elle permet de gérer les relations entre les deux tables.",
+keywords:["clé étrangère","cle etrangere","foreign","référence","reference","cohérence","coherence","intégrité","integrite","relation","lien","table seconde","existe"],
+explanation:"La clé étrangère assure qu'un élève dans la table eleve existe bien dans la table seconde. Elle empêche les incohérences (orphelins) et permet de lier les deux tables."},
+{id:"q3_2",pts:1,type:"code",
+answer:"SELECT nom, prenom, datenaissance\nFROM eleve\nJOIN seconde ON seconde.num_eleve = eleve.num_eleve\nWHERE seconde.classe = '2A';",
+keywords:["SELECT","nom","prenom","datenaissance","FROM","eleve","JOIN","seconde","ON","num_eleve","eleve.num_eleve","seconde.num_eleve","WHERE","classe","2A"],
+explanation:"On fait une jointure entre eleve et seconde sur l'attribut commun num_eleve, puis on filtre sur la classe '2A'."}
+]},
+{title:"Question 4",points:2,questions:[
+{id:"q4_1",pts:2,type:"text",
+answer:"coordonnees(\n  num_eleve (clé primaire, clé étrangère de la table seconde) : entier,\n  adresse : CHAR ou TEXT,\n  codepostal : INT,\n  ville : CHAR,\n  email : CHAR\n)",
+keywords:["coordonnees","num_eleve","clé primaire","cle primaire","clé étrangère","cle etrangere","adresse","codepostal","code postal","ville","email","mail","CHAR","TEXT","INT","seconde"],
+explanation:"La table coordonnees utilise num_eleve comme clé primaire ET clé étrangère (référence à la table seconde). Cela permet de lier les coordonnées à chaque élève de manière unique et cohérente."}
+]}
+];
+
+let editors={},timerInterval,remainingSeconds=3600,isSubmitted=false;
+const SK='nsi_sujet0_ex4';
+
+document.addEventListener('DOMContentLoaded',()=>{initEditors();loadState();startTimer();setInterval(autoSave,30000)});
+
+function initEditors(){document.querySelectorAll('.code-editor').forEach(ta=>{const m=ta.dataset.mode||'sql';const cm=CodeMirror.fromTextArea(ta,{mode:m==='python'?'python':'text/x-sql',theme:'dracula',lineNumbers:true,indentUnit:4,tabSize:4,indentWithTabs:false,lineWrapping:true,matchBrackets:true,extraKeys:{"Tab":cm=>{cm.replaceSelection("    ","end")}}});editors[ta.id]=cm;cm.setSize(null,'auto');cm.on('change',()=>cm.setSize(null,'auto'))})}
+
+function startTimer(){updateTimer();timerInterval=setInterval(()=>{if(isSubmitted){clearInterval(timerInterval);return}remainingSeconds--;if(remainingSeconds<=0){remainingSeconds=0;clearInterval(timerInterval);submitExam()}updateTimer()},1000)}
+
+function updateTimer(){const h=Math.floor(remainingSeconds/3600),m=Math.floor((remainingSeconds%3600)/60),s=remainingSeconds%60;document.getElementById('timerDisplay').textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;const b=document.getElementById('timerBox');b.classList.remove('warning','danger');if(remainingSeconds<300)b.classList.add('danger');else if(remainingSeconds<900)b.classList.add('warning')}
+
+function switchTab(i){document.querySelectorAll('.exercise-panel').forEach((p,j)=>p.classList.toggle('active',j===i));document.querySelectorAll('.nav-tab').forEach((t,j)=>t.classList.toggle('active',j===i));window.scrollTo({top:0,behavior:'smooth'})}
+
+function autoSave(){if(isSubmitted)return;const d={time:remainingSeconds,a:{}};ED.forEach(ex=>ex.questions.forEach(q=>{if(editors[`ans_${q.id}`])d.a[q.id]=editors[`ans_${q.id}`].getValue();else{const el=document.getElementById(`ans_${q.id}`);if(el)d.a[q.id]=el.value}}));localStorage.setItem(SK,JSON.stringify(d));document.getElementById('saveInd').innerHTML='<span class="dot" style="background:#27ae60"></span> Sauvé '+new Date().toLocaleTimeString()}
+
+function loadState(){const r=localStorage.getItem(SK);if(!r)return;try{const d=JSON.parse(r);if(d.time)remainingSeconds=d.time;updateTimer();if(d.a)Object.keys(d.a).forEach(q=>{if(editors[`ans_${q}`])editors[`ans_${q}`].setValue(d.a[q]);else{const el=document.getElementById(`ans_${q}`);if(el)el.value=d.a[q]}})}catch(e){}}
+
+function resetExam(){if(!confirm('⚠️ Réinitialiser toutes vos réponses ?'))return;localStorage.removeItem(SK);location.reload()}
+
+function getA(q){if(editors[`ans_${q}`])return editors[`ans_${q}`].getValue().trim();const el=document.getElementById(`ans_${q}`);return el?el.value.trim():''}
+
+function norm(s){return s.toLowerCase().replace(/[''"`]/g,"'").replace(/\s+/g,' ').replace(/[àâä]/g,'a').replace(/[éèêë]/g,'e').replace(/[îï]/g,'i').replace(/[ôö]/g,'o').replace(/[ùûü]/g,'u').replace(/ç/g,'c').trim()}
+
+function grade(q){const a=getA(q.id);if(!a)return{score:0,max:q.pts,correct:false};const na=norm(a);let m=0;const kw=q.keywords.map(k=>norm(k));kw.forEach(k=>{if(na.includes(k))m++});const r=m/kw.length;let sc;if(r>=.65)sc=q.pts;else if(r>=.4)sc=q.pts*.5;else if(r>=.2)sc=q.pts*.25;else sc=0;sc=Math.round(sc*4)/4;return{score:sc,max:q.pts,correct:sc>=q.pts*.6}}
+
+function submitExam(){if(isSubmitted)return;if(!confirm('📝 Soumettre vos réponses ? Elles seront verrouillées.'))return;isSubmitted=true;clearInterval(timerInterval);document.getElementById('submitBtn').disabled=true;document.getElementById('submitBtn').textContent='✅ Copie soumise';document.querySelectorAll('.ans textarea').forEach(t=>t.readOnly=true);Object.values(editors).forEach(cm=>cm.setOption('readOnly',true));document.querySelectorAll('.qcard').forEach(c=>c.classList.add('locked'));
+let ts=0,tm=0,exS=[];
+ED.forEach((ex,ei)=>{let xs=0,xm=0;ex.questions.forEach(q=>{const r=grade(q);xs+=r.score;xm+=r.max;ts+=r.score;tm+=r.max;showCorr(q,r)});exS.push({title:ex.title,score:xs,max:xm,idx:ei});const tab=document.querySelector(`.nav-tab[data-tab="${ei}"] .badge`);if(tab){tab.textContent=`${xs.toFixed(1)}/${xm}`;if(xs>=xm*.6)tab.parentElement.classList.add('done')}});
+showResults(ts,tm,exS)}
+
+function showCorr(q,r){const c=document.getElementById(`card_${q.id}`),co=document.getElementById(`corr_${q.id}`);if(!c||!co)return;c.classList.add(r.correct?'correct':'incorrect');const i=r.correct?'✅ Correct':(r.score>0?'⚠️ Partiel':'❌ Incorrect');co.className=`corr show ${r.correct?'ok':'ko'}`;co.innerHTML=`<div class="ri">${i} — ${r.score}/${r.max} pt${r.max>1?'s':''}</div><h4>📌 Réponse attendue :</h4><div class="exp">${esc(q.answer)}</div><div class="expl">💡 <strong>Explication :</strong> ${q.explanation}</div>`}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function showResults(t,m,exS){const n=Math.round((t/m)*20*4)/4,p=Math.round((t/m)*100);let ap,gc;if(n>=16){ap='🏆 Excellent';gc='ge'}else if(n>=14){ap='👏 Bien';gc='gb'}else if(n>=12){ap='👍 Assez bien';gc='gab'}else if(n>=10){ap='✊ Passable';gc='gp'}else{ap='📚 Insuffisant';gc='gi'}
+document.getElementById('gradeCircle').className=`gc ${gc}`;document.getElementById('gradeNote').textContent=n.toFixed(2);document.getElementById('appreciation').textContent=ap;document.getElementById('percentage').textContent=`${p}% de réussite — ${t.toFixed(2)}/${m} pts → ${n.toFixed(2)}/20`;
+let h='';exS.forEach(e=>{const p2=Math.round((e.score/e.max)*100),c=p2>=60?'#27ae60':p2>=30?'#f39c12':'#c0392b';h+=`<div class="sr"><div><strong>${e.title}</strong><div class="pbar"><div class="fill" style="width:${p2}%;background:${c}"></div></div></div><div style="font-weight:700;color:${c}">${e.score.toFixed(2)}/${e.max}</div></div>`});document.getElementById('exerciseScores').innerHTML=h;document.getElementById('resultsOverlay').classList.add('show')}
+
+function closeResults(){document.getElementById('resultsOverlay').classList.remove('show');switchTab(0)}
+
+function exportPDF(){closeResults();document.querySelectorAll('.exercise-panel').forEach(p=>p.style.display='block');html2pdf().set({margin:8,filename:'NSI_Sujet0_Ex4_Copie.pdf',image:{type:'jpeg',quality:.92},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(document.getElementById('mainContainer')).save().then(()=>document.querySelectorAll('.exercise-panel').forEach(p=>p.style.display=''))}
+</script>
+</body>
+</html>
